@@ -51,6 +51,8 @@ export function DO_NOT_USE_getButtonStyles(
   const buttonElevation = elevation[p.size];
 
   return {
+    '--button-lift': buttonElevation,
+
     position: 'relative',
     display: 'inline-flex',
     alignItems: 'center',
@@ -105,7 +107,7 @@ export function DO_NOT_USE_getButtonStyles(
       background: buttonTheme.surface,
       borderRadius: 'inherit',
       border: `1px solid ${buttonTheme.background}`,
-      transform: `translateY(-${buttonElevation})`,
+      transform: 'translateY(calc(-1 * var(--button-lift)))',
       transition: `transform ${p.theme.motion.snap.fast}`,
     },
 
@@ -114,8 +116,7 @@ export function DO_NOT_USE_getButtonStyles(
       color: p.disabled || p.busy ? undefined : buttonTheme.color,
 
       '&::after': {
-        border: `1px solid ${p.theme.tokens.focus.default}`,
-        boxShadow: `0 0 0 1px ${p.theme.tokens.focus.default}`,
+        boxShadow: `0 var(--button-lift) 0 0 ${buttonTheme.background}, 0 var(--button-lift) 0 2px ${p.theme.tokens.focus.default}, 0 0 0 2px ${p.theme.tokens.focus.default}`,
       },
     },
 
@@ -135,28 +136,17 @@ export function DO_NOT_USE_getButtonStyles(
       overflow: 'hidden',
 
       whiteSpace: 'nowrap',
-      transform: `translateY(-${buttonElevation})`,
+      transform: 'translateY(calc(-1 * var(--button-lift)))',
       transition: `transform ${p.theme.motion.snap.fast}`,
     },
 
     '&:hover': {
+      '--button-lift': `calc(${buttonElevation} + ${hoverElevation})`,
       color: p.disabled || p.busy ? undefined : buttonTheme.color,
-
-      '&::after': {
-        transform: `translateY(calc(-${buttonElevation} - ${hoverElevation}))`,
-      },
-      '> span:last-child': {
-        transform: `translateY(calc(-${buttonElevation} - ${hoverElevation}))`,
-      },
     },
 
     '&:active, &[aria-expanded="true"], &[aria-checked="true"]': {
-      '&::after': {
-        transform: 'translateY(0px)',
-      },
-      '> span:last-child': {
-        transform: 'translateY(0px)',
-      },
+      '--button-lift': '0px',
     },
 
     '&[aria-expanded="true"], &[aria-checked="true"]': {
@@ -169,12 +159,7 @@ export function DO_NOT_USE_getButtonStyles(
     },
 
     '&:disabled, &[aria-disabled="true"], &[aria-busy="true"]': {
-      '&::after': {
-        transform: 'translateY(0px)',
-      },
-      '> span:last-child': {
-        transform: 'translateY(0px)',
-      },
+      '--button-lift': '0px',
     },
 
     '&[aria-busy="true"]': {
