@@ -119,32 +119,16 @@ export function OnboardingCopyMarkdownButton({
   );
 }
 
-type CopySetupInstructionsType = 'onboarding' | 'project_creation';
-
-const FEATURE_FLAGS: Record<CopySetupInstructionsType, string> = {
-  onboarding: 'onboarding-copy-setup-instructions',
-  project_creation: 'onboarding-copy-setup-instructions-project-creation',
-};
-
 /**
- * Returns whether the copy setup instructions button should be shown
- * for the given context type.
+ * Returns whether the copy setup instructions button should be shown.
  */
-export function useCopySetupInstructionsEnabled(
-  type: CopySetupInstructionsType = 'onboarding'
-): boolean {
+export function useCopySetupInstructionsEnabled(): boolean {
   const organization = useOrganization();
-  return organization.features.includes(FEATURE_FLAGS[type]);
+  return organization.features.includes('onboarding-copy-setup-instructions');
 }
 
-export function CopySetupInstructionsGate({
-  children,
-  type,
-}: {
-  children: React.ReactNode;
-  type?: CopySetupInstructionsType;
-}) {
-  const enabled = useCopySetupInstructionsEnabled(type);
+export function CopySetupInstructionsGate({children}: {children: React.ReactNode}) {
+  const enabled = useCopySetupInstructionsEnabled();
   if (!enabled) {
     return null;
   }
