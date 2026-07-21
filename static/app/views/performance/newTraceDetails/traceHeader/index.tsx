@@ -129,7 +129,7 @@ export function TraceMetaDataHeader(props: TraceMetadataHeaderProps) {
             project={project}
             organization={props.organization}
           />
-          <Flex align="center" gap="md">
+          <Flex align="center" gap="md" marginLeft="auto">
             <Projects projects={projects} logs={props.logs} tree={props.tree} />
           </Flex>
         </TraceHeaderComponents.HeaderRow>
