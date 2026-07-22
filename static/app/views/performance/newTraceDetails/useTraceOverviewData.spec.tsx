@@ -95,12 +95,12 @@ describe('useTraceOverviewData', () => {
 
   it('loads legacy counts and one representative log for a log-only trace', async () => {
     const organization = OrganizationFixture();
-    MockApiClient.addMockResponse({
+    const logsCountRequest = MockApiClient.addMockResponse({
       url: `/organizations/${organization.slug}/events/`,
       match: [MockApiClient.matchQuery({dataset: 'ourlogs'})],
       body: {data: [{'count(message)': 4}]},
     });
-    MockApiClient.addMockResponse({
+    const metricsCountRequest = MockApiClient.addMockResponse({
       url: `/organizations/${organization.slug}/events/`,
       match: [MockApiClient.matchQuery({dataset: 'tracemetrics'})],
       body: {data: [{'count(metric.name)': 0}]},
@@ -150,9 +150,15 @@ describe('useTraceOverviewData', () => {
       availability: 'absent',
       count: 0,
     });
+    expect(logsCountRequest.mock.calls[0]?.[1]?.query).toEqual(
+      expect.objectContaining({project: ['-1']})
+    );
+    expect(metricsCountRequest.mock.calls[0]?.[1]?.query).toEqual(
+      expect.objectContaining({project: ['-1']})
+    );
     expect(traceLogsRequest).toHaveBeenCalledTimes(1);
     expect(traceLogsRequest.mock.calls[0]?.[1]?.query).toEqual(
-      expect.objectContaining({per_page: 1, traceId: [TRACE_SLUG]})
+      expect.objectContaining({per_page: 1, project: ['-1'], traceId: [TRACE_SLUG]})
     );
   });
 });

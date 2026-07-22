@@ -1,6 +1,6 @@
 import {skipToken, useQuery} from '@tanstack/react-query';
 
-import {usePageFilters} from 'sentry/components/pageFilters/usePageFilters';
+import {ALL_ACCESS_PROJECTS} from 'sentry/components/pageFilters/constants';
 import {DEFAULT_STATS_PERIOD} from 'sentry/constants';
 import {apiOptions} from 'sentry/utils/api/apiOptions';
 import {DiscoverDatasets} from 'sentry/utils/discover/types';
@@ -109,7 +109,6 @@ export function useTraceOverviewData({
   tree: TraceTree;
 }): TraceOverviewData {
   const organization = useOrganization();
-  const {selection} = usePageFilters();
   const logsMetaCount = getTraceMetaLogsCount(meta);
   const metricsMetaCount = getTraceMetaMetricsCount(meta);
   const shouldFetchLogsCount =
@@ -117,9 +116,7 @@ export function useTraceOverviewData({
   const shouldFetchMetricsCount =
     metricsEnabled && meta !== undefined && metricsMetaCount === undefined;
   const dateTimeQuery = getDateTimeQuery(queryParams);
-  const projectQuery = selection.projects.length
-    ? {project: selection.projects.map(String)}
-    : {};
+  const projectQuery = {project: [String(ALL_ACCESS_PROJECTS)]};
   const traceSearch = new MutableSearch('');
   traceSearch.addFilterValue(OurLogKnownFieldKey.TRACE_ID, traceSlug);
 
