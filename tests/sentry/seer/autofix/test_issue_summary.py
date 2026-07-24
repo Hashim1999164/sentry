@@ -1245,6 +1245,13 @@ class TestIsGroupTriggeringAutomation(APITestCase, SnubaTestCase):
         assert is_group_triggering_automation(self.group) is True
 
     @patch("sentry.seer.autofix.issue_summary.get_and_update_group_fixability_score")
+    def test_returns_false_without_seer_access(self, mock_fixability):
+        with self.feature({"organizations:gen-ai-features": False}):
+            assert is_group_triggering_automation(self.group) is False
+
+        mock_fixability.assert_not_called()
+
+    @patch("sentry.seer.autofix.issue_summary.get_and_update_group_fixability_score")
     def test_returns_false_when_not_fixable(self, mock_fixability):
         mock_fixability.return_value = 0.20
         self.group.times_seen = 10

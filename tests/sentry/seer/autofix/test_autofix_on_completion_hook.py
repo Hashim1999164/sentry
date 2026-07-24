@@ -552,6 +552,40 @@ class TestAutofixOnCompletionHookWebhooks(TestCase):
             == AutofixReferrer.GROUP_AUTOFIX_ENDPOINT.value
         )
 
+    @patch("sentry.seer.autofix.on_completion_hook.logger.info")
+    @patch("sentry.seer.autofix.on_completion_hook.metrics.incr")
+    @patch("sentry.seer.autofix.on_completion_hook.process_autofix_updates.apply_async")
+    @patch(
+        "sentry.seer.autofix.on_completion_hook.SeerAutofixOperator.has_access", return_value=False
+    )
+    @patch("sentry.seer.autofix.on_completion_hook.broadcast_webhooks_for_organization.delay")
+    def test_records_skipped_processing_without_operator_access(
+        self, mock_broadcast, mock_has_access, mock_process_autofix_updates, mock_incr, mock_info
+    ):
+        run_id = 123
+        self.create_seer_run(organization=self.organization, seer_run_state_id=run_id)
+
+        AutofixOnCompletionHook._send_step_webhook(
+            self.organization,
+            run_id,
+            run_state(blocks=[root_cause_memory_block()]),
+            self.group,
+        )
+
+        mock_process_autofix_updates.assert_not_called()
+        mock_incr.assert_any_call(
+            "autofix.on_completion_hook.process_autofix_updates.skipped",
+            tags={"reason": "no_operator_access", "event_type": "seer.root_cause_completed"},
+        )
+        mock_info.assert_called_once_with(
+            "autofix.on_completion_hook.process_autofix_updates.skipped",
+            extra={
+                "organization_id": self.organization.id,
+                "event_type": "seer.root_cause_completed",
+                "reason": "no_operator_access",
+            },
+        )
+
     @patch("sentry.seer.autofix.on_completion_hook.analytics.record")
     @patch("sentry.seer.autofix.on_completion_hook.broadcast_webhooks_for_organization.delay")
     def test_send_step_webhook_pr_iteration_does_not_emit_pr_created(

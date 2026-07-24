@@ -42,6 +42,7 @@ from sentry.seer.entrypoints.cache import SeerOperatorAutofixCache
 from sentry.seer.entrypoints.operator import SeerAutofixOperator
 from sentry.seer.models import SummarizeIssueResponse
 from sentry.seer.models.run import SeerRun
+from sentry.seer.seer_setup import has_seer_access
 from sentry.seer.signed_seer_api import (
     SeerViewerContext,
     SummarizeIssueRequest,
@@ -425,6 +426,9 @@ def is_group_triggering_automation(group: Group) -> bool:
     Checks if a group is going to be picked up for automation. Does not check for existing run.
     Checks project options (fixability tuning, preferences), billing quota, and rate limiting.
     """
+    if not has_seer_access(group.organization):
+        return False
+
     fixability_score = get_and_update_group_fixability_score(group)
 
     if (

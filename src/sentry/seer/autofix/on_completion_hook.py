@@ -475,6 +475,19 @@ class AutofixOnCompletionHook(AgentOnCompletionHook):
                         "organization_id": organization.id,
                     }
                 )
+            else:
+                metrics.incr(
+                    "autofix.on_completion_hook.process_autofix_updates.skipped",
+                    tags={"reason": "no_operator_access", "event_type": str(event_type)},
+                )
+                logger.info(
+                    "autofix.on_completion_hook.process_autofix_updates.skipped",
+                    extra={
+                        "organization_id": organization.id,
+                        "event_type": str(event_type),
+                        "reason": "no_operator_access",
+                    },
+                )
         except ValueError:
             logger.exception(
                 "autofix.on_completion_hook.webhook_invalid_event_type",
